@@ -21,6 +21,10 @@
  */
 #include "bowpressure.h"
 
+#include <algorithm>
+
+#include "../editing/elementeditdata.h"
+
 #include "dummyparent.h"
 
 #include "score.h"
@@ -55,6 +59,74 @@ PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
         return PropertyDelegate(spanner());
     }
     return LineSegment::resolvePropertyDelegate(pid);
+}
+
+//---------------------------------------------------------
+//   gripsCount
+//---------------------------------------------------------
+
+int BowPressureSegment::gripsCount() const
+{
+    return 4;
+}
+
+//---------------------------------------------------------
+//   gripsPositions
+//---------------------------------------------------------
+
+std::vector<PointF> BowPressureSegment::gripsPositions(const EditData&) const
+{
+    const double x = std::max(pos2().x(), spatium()); // minimum size
+    double y = pos2().y();
+    PointF p(x, y);
+
+    std::vector<PointF> grips(gripsCount());
+    PointF pp(pagePos());
+    grips[int(Grip::START)] = pp;
+    grips[int(Grip::END)] = p + pp;
+    grips[int(Grip::MIDDLE)] = p * .5 + pp;
+    grips[int(Grip::APERTURE)] = p * .5 + pp;
+    grips[int(Grip::APERTURE)].setY(grips[int(Grip::APERTURE)].y() + height());
+
+    return grips;
+}
+
+//---------------------------------------------------------
+//   startDragGrip
+//---------------------------------------------------------
+
+void BowPressureSegment::startDragGrip(EditData& ed)
+{
+    LineSegment::startDragGrip(ed);
+    ElementEditDataPtr eed = ed.getData(this);
+    if (!eed) {
+        return;
+    }
+    eed->pushProperty(Pid::BOW_PRESSURE_APEX_HEIGHT);
+}
+
+//---------------------------------------------------------
+//   dragGrip
+//---------------------------------------------------------
+
+void BowPressureSegment::dragGrip(EditData& ed)
+{
+    if (ed.curGrip != Grip::APERTURE) {
+        LineSegment::dragGrip(ed);
+        return;
+    }
+    dragApexHeight(ed.evtDelta.y());
+    triggerLayout();
+}
+
+//---------------------------------------------------------
+//   dragApexHeight
+//---------------------------------------------------------
+
+void BowPressureSegment::dragApexHeight(double dy)
+{
+    const double newHeight = std::max(0.1, bowPressure()->apexHeight().val() + dy / spatium());
+    bowPressure()->setApexHeight(Spatium(newHeight));
 }
 
 //---------------------------------------------------------

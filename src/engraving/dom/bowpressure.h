@@ -45,10 +45,18 @@ public:
 
     PropertyDelegate resolvePropertyDelegate(Pid) const override;
 
+    int gripsCount() const override;
+    std::vector<PointF> gripsPositions(const EditData& = EditData()) const override;
+
     struct LayoutData : public EngravingItem::LayoutData {
         PolygonF triangle;
     };
     DECLARE_LAYOUTDATA_METHODS(BowPressureSegment)
+
+private:
+    void startDragGrip(EditData&) override;
+    void dragGrip(EditData&) override;
+    void dragApexHeight(double dy);
 };
 
 //---------------------------------------------------------
