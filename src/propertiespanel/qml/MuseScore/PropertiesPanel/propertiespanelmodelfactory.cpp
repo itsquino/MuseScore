@@ -44,6 +44,7 @@
 #include "notation/lines/hairpinlinesettingsmodel.h"
 #include "notation/lines/ottavasettingsmodel.h"
 #include "notation/lines/voltasettingsmodel.h"
+#include "notation/lines/bowpressuresettingsmodel.h"
 #include "notation/lines/vibratosettingsmodel.h"
 #include "notation/lines/slurandtiesettingsmodel.h"
 #include "notation/lines/gradualtempochangesettingsmodel.h"
@@ -149,6 +150,8 @@ PropertiesPanelAbstractModel* PropertiesPanelModelFactory::newPropertiesPanelLis
         return new NoteLineSettingsModel(parent, iocCtx, repository);
     case PropertiesPanelModelType::TYPE_GRADUAL_TEMPO_CHANGE:
         return new GradualTempoChangeSettingsModel(parent, iocCtx, repository);
+    case PropertiesPanelModelType::TYPE_BOW_PRESSURE:
+        return new BowPressureSettingsModel(parent, iocCtx, repository);
     case PropertiesPanelModelType::TYPE_VIBRATO:
         return new VibratoSettingsModel(parent, iocCtx, repository);
     case PropertiesPanelModelType::TYPE_SLUR:
