@@ -6807,12 +6807,27 @@ void TLayout::layoutBowPressureSegment(BowPressureSegment* item, LayoutContext&)
 
     ldata->moveY(item->staffOffsetY());
 
-    const double width = std::max(item->pos2().x(), item->spatium()); // minimum size
-    const double height = item->absoluteFromSpatium(item->bowPressure()->apexHeight());
-    ldata->triangle = PolygonF({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width * 0.5, height) });
-    ldata->setBbox(0.0, 0.0, width, height);
+    ldata->slice = bowPressureSlice(item);
+    ldata->setBbox(ldata->slice.boundingRect());
 
     Autoplace::autoplaceSpannerSegment(item, ldata);
+}
+
+PolygonF TLayout::bowPressureSlice(const BowPressureSegment* item)
+{
+    const BowPressure* bowPressure = item->bowPressure();
+    const double width = item->drawnLength();
+    const double start = item->startFraction();
+    const double end = item->endFraction();
+    auto depth = [&](double fraction) { return item->absoluteFromSpatium(bowPressure->depthAt(fraction)); };
+
+    PolygonF slice({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width, depth(end)) });
+    // an apex on a system break is already a corner of the slice
+    if (start < bowPressure->apexPosition() && bowPressure->apexPosition() < end) {
+        slice << item->apexOffset();
+    }
+    slice << PointF(0.0, depth(start));
+    return slice;
 }
 
 void TLayout::layoutBowPressure(BowPressure* item, LayoutContext& ctx)

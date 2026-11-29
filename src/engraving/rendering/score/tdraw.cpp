@@ -3570,7 +3570,7 @@ void TDraw::draw(const BowPressureSegment* item, Painter* painter, const PaintOp
     TRACE_DRAW_ITEM;
     painter->setBrush(Brush(item->spanner()->curColor(opt)));
     painter->setNoPen();
-    painter->drawPolygon(item->ldata()->triangle);
+    painter->drawPolygon(item->ldata()->slice);
 }
 
 void TDraw::draw(const VibratoSegment* item, Painter* painter, const PaintOptions& opt)

@@ -27,6 +27,7 @@
 
 #include "dummyparent.h"
 
+#include "measure.h"
 #include "score.h"
 #include "system.h"
 #include "trill.h"
@@ -55,10 +56,56 @@ PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
     if (pid == Pid::PLACEMENT || pid == Pid::BOW_PRESSURE_APEX_HEIGHT) {
         return PropertyDelegate(spanner());
     }
-    if (pid == Pid::PLACEMENT) {
-        return PropertyDelegate(spanner());
-    }
     return LineSegment::resolvePropertyDelegate(pid);
+}
+
+//---------------------------------------------------------
+//   startFraction
+//---------------------------------------------------------
+
+double BowPressureSegment::startFraction() const
+{
+    return system() ? bowPressure()->tickFraction(system()->firstMeasure()->tick()) : 0.0;
+}
+
+//---------------------------------------------------------
+//   endFraction
+//---------------------------------------------------------
+
+double BowPressureSegment::endFraction() const
+{
+    return system() ? bowPressure()->tickFraction(system()->lastMeasure()->endTick()) : 1.0;
+}
+
+//---------------------------------------------------------
+//   containsApex
+//---------------------------------------------------------
+
+bool BowPressureSegment::containsApex() const
+{
+    const double position = bowPressure()->apexPosition();
+    // inclusive, so an apex on a system break belongs to both segments
+    return startFraction() <= position && position <= endFraction();
+}
+
+//---------------------------------------------------------
+//   drawnLength
+//---------------------------------------------------------
+
+double BowPressureSegment::drawnLength() const
+{
+    return std::max(pos2().x(), spatium()); // minimum size
+}
+
+//---------------------------------------------------------
+//   apexOffset
+//---------------------------------------------------------
+
+PointF BowPressureSegment::apexOffset() const
+{
+    const double span = endFraction() - startFraction();
+    const double x = drawnLength() * (bowPressure()->apexPosition() - startFraction()) / span;
+    return PointF(x, absoluteFromSpatium(bowPressure()->apexHeight()));
 }
 
 //---------------------------------------------------------
@@ -67,7 +114,7 @@ PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
 
 int BowPressureSegment::gripsCount() const
 {
-    return 4;
+    return containsApex() ? 4 : 3;
 }
 
 //---------------------------------------------------------
@@ -76,18 +123,15 @@ int BowPressureSegment::gripsCount() const
 
 std::vector<PointF> BowPressureSegment::gripsPositions(const EditData&) const
 {
-    const double x = std::max(pos2().x(), spatium()); // minimum size
-    double y = pos2().y();
-    PointF p(x, y);
-
+    const PointF end(drawnLength(), pos2().y());
+    const PointF pp(pagePos());
     std::vector<PointF> grips(gripsCount());
-    PointF pp(pagePos());
     grips[int(Grip::START)] = pp;
-    grips[int(Grip::END)] = p + pp;
-    grips[int(Grip::MIDDLE)] = p * .5 + pp;
-    grips[int(Grip::APERTURE)] = p * .5 + pp;
-    grips[int(Grip::APERTURE)].setY(grips[int(Grip::APERTURE)].y() + height());
-
+    grips[int(Grip::END)] = end + pp;
+    grips[int(Grip::MIDDLE)] = end * .5 + pp;
+    if (containsApex()) {
+        grips[int(Grip::APERTURE)] = apexOffset() + pp;
+    }
     return grips;
 }
 

@@ -45,11 +45,19 @@ public:
 
     PropertyDelegate resolvePropertyDelegate(Pid) const override;
 
+    // 0 to 1 along the bow pressure, by ticks
+    double startFraction() const;
+    double endFraction() const;
+    bool containsApex() const;
+
+    double drawnLength() const;
+    PointF apexOffset() const;
+
     int gripsCount() const override;
     std::vector<PointF> gripsPositions(const EditData& = EditData()) const override;
 
     struct LayoutData : public EngravingItem::LayoutData {
-        PolygonF triangle;
+        PolygonF slice;
     };
     DECLARE_LAYOUTDATA_METHODS(BowPressureSegment)
 

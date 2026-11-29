@@ -382,6 +382,7 @@ public:
 
     static void layoutBowPressure(BowPressure* item, LayoutContext& ctx);
     static void layoutBowPressureSegment(BowPressureSegment* item, LayoutContext& ctx);
+    static PolygonF bowPressureSlice(const BowPressureSegment* item);
 
     static void layoutVibrato(Vibrato* item, LayoutContext& ctx);
     static void layoutVibratoSegment(VibratoSegment* item, LayoutContext& ctx);

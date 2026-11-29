@@ -1927,10 +1927,8 @@ void SingleLayout::layout(BowPressure* item, const Context& ctx)
 void SingleLayout::layout(BowPressureSegment* item, const Context&)
 {
     BowPressureSegment::LayoutData* ldata = item->mutldata();
-    const double width = item->pos2().x();
-    const double apexHeight = item->absoluteFromSpatium(item->bowPressure()->apexHeight());
-    ldata->triangle = PolygonF({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width * 0.5, apexHeight) });
-    ldata->setBbox(0.0, 0.0, width, apexHeight);
+    ldata->slice = TLayout::bowPressureSlice(item);
+    ldata->setBbox(ldata->slice.boundingRect());
 
     item->setOffset(PointF());
 }
