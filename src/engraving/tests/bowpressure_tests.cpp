@@ -198,7 +198,7 @@ TEST_F(Engraving_BowPressureScoreTests, layoutBuildsTriangleFromApexHeightAndPos
     expectSlice(0.25);
 }
 
-TEST_F(Engraving_BowPressureScoreTests, dragApertureGripChangesApexHeight)
+TEST_F(Engraving_BowPressureScoreTests, dragApertureGripChangesApexHeightAndPosition)
 {
     // [GIVEN] The fixture's bow pressure
     BowPressureSegment* segment = frontSegment(m_bowPressure);
@@ -206,6 +206,7 @@ TEST_F(Engraving_BowPressureScoreTests, dragApertureGripChangesApexHeight)
     const double width = segment->pos2().x();
     ASSERT_GT(width, sp);
     const Spatium heightBefore = m_bowPressure->apexHeight();
+    const double positionBefore = m_bowPressure->apexPosition();
 
     // [THEN] It has an apex grip, on the tip
     ASSERT_EQ(segment->gripsCount(), 4);
@@ -217,24 +218,29 @@ TEST_F(Engraving_BowPressureScoreTests, dragApertureGripChangesApexHeight)
     };
     expectGripOnTip();
 
-    // [WHEN] The apex grip is dragged 1 sp down
-    dragGrip(segment, Grip::APERTURE, PointF(0.0, sp));
+    // [WHEN] The apex grip is dragged 1 sp down and a quarter of the width right
+    dragGrip(segment, Grip::APERTURE, PointF(width * 0.25, sp));
 
     // [THEN] The height grows by 1 sp
     const Spatium draggedHeight = m_bowPressure->apexHeight();
     EXPECT_DOUBLE_EQ(draggedHeight.val(), heightBefore.val() + 1.0);
+    // [THEN] The position grows by 0.25
+    const double draggedPosition = m_bowPressure->apexPosition();
+    EXPECT_DOUBLE_EQ(draggedPosition, positionBefore + 0.25);
     // [THEN] The grip is still on the tip
     expectGripOnTip();
 
     // [WHEN] Undo
     m_score->undoRedo(true, nullptr);
-    // [THEN] The height is restored in one step
+    // [THEN] Both values are restored in one step
     EXPECT_EQ(m_bowPressure->apexHeight(), heightBefore);
+    EXPECT_DOUBLE_EQ(m_bowPressure->apexPosition(), positionBefore);
 
     // [WHEN] Redo
     m_score->undoRedo(false, nullptr);
-    // [THEN] The height is dragged again
+    // [THEN] Both values are dragged again
     EXPECT_EQ(m_bowPressure->apexHeight(), draggedHeight);
+    EXPECT_DOUBLE_EQ(m_bowPressure->apexPosition(), draggedPosition);
 }
 
 TEST_F(Engraving_BowPressureScoreTests, dragApertureGripStaysWithinLimits)
@@ -242,11 +248,22 @@ TEST_F(Engraving_BowPressureScoreTests, dragApertureGripStaysWithinLimits)
     // [GIVEN] The fixture's bow pressure
     BowPressureSegment* segment = frontSegment(m_bowPressure);
     const double sp = segment->spatium();
+    const double width = segment->pos2().x();
 
     // [WHEN] The apex grip is dragged far up
     dragGrip(segment, Grip::APERTURE, PointF(0.0, -(m_bowPressure->apexHeight().val() + 1.0) * sp));
     // [THEN] The height stops at 0.1 sp
     EXPECT_DOUBLE_EQ(m_bowPressure->apexHeight().val(), 0.1);
+
+    // [WHEN] It is dragged far right
+    dragGrip(segment, Grip::APERTURE, PointF(width * 10.0, 0.0));
+    // [THEN] The position stops at 1
+    EXPECT_DOUBLE_EQ(m_bowPressure->apexPosition(), 1.0);
+
+    // [WHEN] It is dragged far left
+    dragGrip(segment, Grip::APERTURE, PointF(-width * 10.0, 0.0));
+    // [THEN] The position stops at 0
+    EXPECT_DOUBLE_EQ(m_bowPressure->apexPosition(), 0.0);
 }
 
 TEST_F(Engraving_BowPressureScoreTests, triangleIsSlicedAtSystemBreaks)

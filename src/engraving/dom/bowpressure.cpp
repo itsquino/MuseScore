@@ -152,6 +152,7 @@ void BowPressureSegment::startDragGrip(EditData& ed)
         return;
     }
     eed->pushProperty(Pid::BOW_PRESSURE_APEX_HEIGHT);
+    eed->pushProperty(Pid::BOW_PRESSURE_APEX_POSITION);
 }
 
 //---------------------------------------------------------
@@ -165,6 +166,7 @@ void BowPressureSegment::dragGrip(EditData& ed)
         return;
     }
     dragApexHeight(ed.evtDelta.y());
+    dragApexPosition(ed.evtDelta.x());
     triggerLayout();
 }
 
@@ -176,6 +178,20 @@ void BowPressureSegment::dragApexHeight(double dy)
 {
     const double newHeight = std::max(0.1, bowPressure()->apexHeight().val() + dy / spatium());
     bowPressure()->setApexHeight(Spatium(newHeight));
+}
+
+//---------------------------------------------------------
+//   dragApexPosition
+//---------------------------------------------------------
+
+void BowPressureSegment::dragApexPosition(double dx)
+{
+    // keep the apex on this segment
+    const double start = startFraction();
+    const double end = endFraction();
+    const double span = end - start;
+    const double newPosition = std::clamp(bowPressure()->apexPosition() + dx * span / drawnLength(), start, end);
+    bowPressure()->setApexPosition(newPosition);
 }
 
 //---------------------------------------------------------

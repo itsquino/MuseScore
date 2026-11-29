@@ -65,6 +65,7 @@ private:
     void startDragGrip(EditData&) override;
     void dragGrip(EditData&) override;
     void dragApexHeight(double dy);
+    void dragApexPosition(double dx);
 };
 
 //---------------------------------------------------------
