@@ -44,6 +44,11 @@ PropertyItem* BowPressureSettingsModel::height() const
     return m_height;
 }
 
+PropertyItem* BowPressureSettingsModel::position() const
+{
+    return m_position;
+}
+
 PropertyItem* BowPressureSettingsModel::placement() const
 {
     return m_placement;
@@ -52,12 +57,14 @@ PropertyItem* BowPressureSettingsModel::placement() const
 void BowPressureSettingsModel::createProperties()
 {
     m_height = buildPropertyItem(mu::engraving::Pid::BOW_PRESSURE_APEX_HEIGHT);
+    m_position = buildPropertyItem(mu::engraving::Pid::BOW_PRESSURE_APEX_POSITION);
     m_placement = buildPropertyItem(mu::engraving::Pid::PLACEMENT);
 }
 
 void BowPressureSettingsModel::loadProperties()
 {
     loadPropertyItem(m_height, formatDoubleFunc);
+    loadPropertyItem(m_position, formatDoubleFunc);
     loadPropertyItem(m_placement);
 }
 
@@ -66,6 +73,9 @@ void BowPressureSettingsModel::onNotationChanged(const mu::engraving::PropertyId
 {
     if (muse::contains(changedPropertyIdSet, mu::engraving::Pid::BOW_PRESSURE_APEX_HEIGHT)) {
         loadPropertyItem(m_height, formatDoubleFunc);
+    }
+    if (muse::contains(changedPropertyIdSet, mu::engraving::Pid::BOW_PRESSURE_APEX_POSITION)) {
+        loadPropertyItem(m_position, formatDoubleFunc);
     }
     if (muse::contains(changedPropertyIdSet, mu::engraving::Pid::PLACEMENT)) {
         loadPropertyItem(m_placement);

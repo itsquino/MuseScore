@@ -101,6 +101,21 @@ Column {
                 navigationPanel: root.navigationPanel
                 navigationRowStart: root.navigationRowStart + 1000
             }
+
+            SpinBoxPropertyView {
+                id: positionSection
+                titleText: qsTrc("propertiespanel", "Apex position")
+                propertyItem: root.model ? root.model.position : null
+
+                step: 0.05
+                maxValue: 1
+                minValue: 0
+                decimals: 2
+
+                navigationName: "Position"
+                navigationPanel: root.navigationPanel
+                navigationRowStart: heightSection.navigationRowEnd + 1
+            }
         }
     }
 }

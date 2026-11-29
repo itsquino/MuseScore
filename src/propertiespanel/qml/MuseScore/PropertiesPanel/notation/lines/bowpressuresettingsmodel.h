@@ -33,6 +33,7 @@ class BowPressureSettingsModel : public PropertiesPanelAbstractModel
     QML_UNCREATABLE("Not creatable from QML")
 
     Q_PROPERTY(mu::propertiespanel::PropertyItem * height READ height CONSTANT)
+    Q_PROPERTY(mu::propertiespanel::PropertyItem * position READ position CONSTANT)
     Q_PROPERTY(mu::propertiespanel::PropertyItem * placement READ placement CONSTANT)
 
 public:
@@ -40,6 +41,7 @@ public:
                                       IElementRepositoryService* repository);
 
     PropertyItem* height() const;
+    PropertyItem* position() const;
     PropertyItem* placement() const;
 
 private:
@@ -49,6 +51,7 @@ private:
                            const mu::engraving::StyleIdSet& changedStyleIdSet) override;
 
     PropertyItem* m_height = nullptr;
+    PropertyItem* m_position = nullptr;
     PropertyItem* m_placement = nullptr;
 };
 }
