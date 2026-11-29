@@ -74,7 +74,8 @@ double BowPressureSegment::startFraction() const
 
 double BowPressureSegment::endFraction() const
 {
-    return system() ? bowPressure()->tickFraction(system()->lastMeasure()->endTick()) : 1.0;
+    const bool hasLength = bowPressure()->ticks() > Fraction(0, 1);
+    return system() && hasLength ? bowPressure()->tickFraction(system()->lastMeasure()->endTick()) : 1.0;
 }
 
 //---------------------------------------------------------
