@@ -236,6 +236,30 @@ PropertyValue BowPressure::propertyDefault(Pid propertyId) const
 }
 
 //---------------------------------------------------------
+//   tickFraction
+//---------------------------------------------------------
+
+double BowPressure::tickFraction(const Fraction& tick) const
+{
+    if (ticks() <= Fraction(0, 1)) {
+        return 0.0;
+    }
+    return (std::clamp(tick, this->tick(), tick2()) - this->tick()).toDouble() / ticks().toDouble();
+}
+
+//---------------------------------------------------------
+//   depthAt
+//---------------------------------------------------------
+
+Spatium BowPressure::depthAt(double fraction) const
+{
+    const double ramp = fraction <= apexPosition()
+                        ? (apexPosition() > 0.0 ? fraction / apexPosition() : 1.0)
+                        : (1.0 - fraction) / (1.0 - apexPosition());
+    return m_apexHeight * ramp;
+}
+
+//---------------------------------------------------------
 //   defaultPosSid
 //---------------------------------------------------------
 

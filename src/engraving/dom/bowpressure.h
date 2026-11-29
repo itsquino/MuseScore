@@ -87,6 +87,11 @@ public:
     Spatium apexHeight() const { return m_apexHeight; }
     void setApexHeight(Spatium height) { m_apexHeight = height; }
 
+    double apexPosition() const { return 0.5; } // in the middle
+
+    double tickFraction(const Fraction& tick) const;
+    Spatium depthAt(double fraction) const;
+
 protected:
     Sid defaultPosSid() const override;
 
