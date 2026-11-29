@@ -159,6 +159,7 @@
 #include "dom/tripletfeel.h"
 #include "dom/tuplet.h"
 
+#include "dom/bowpressure.h"
 #include "dom/vibrato.h"
 #include "dom/volta.h"
 
@@ -421,6 +422,9 @@ void TDraw::drawItem(const EngravingItem* item, Painter* painter, const PaintOpt
     case ElementType::TRIPLET_FEEL:         draw(item_cast<const TripletFeel*>(item), painter, opt);
         break;
     case ElementType::TUPLET:               draw(item_cast<const Tuplet*>(item), painter, opt);
+        break;
+
+    case ElementType::BOW_PRESSURE_SEGMENT: draw(item_cast<const BowPressureSegment*>(item), painter, opt);
         break;
 
     case ElementType::VIBRATO_SEGMENT:      draw(item_cast<const VibratoSegment*>(item), painter, opt);
@@ -3559,6 +3563,14 @@ void TDraw::draw(const Tuplet* item, Painter* painter, const PaintOptions& opt)
             painter->drawPolyline(item->bracketR, 3);
         }
     }
+}
+
+void TDraw::draw(const BowPressureSegment* item, Painter* painter, const PaintOptions& opt)
+{
+    TRACE_DRAW_ITEM;
+    painter->setBrush(Brush(item->spanner()->curColor(opt)));
+    painter->setNoPen();
+    painter->drawPolygon(item->ldata()->triangle);
 }
 
 void TDraw::draw(const VibratoSegment* item, Painter* painter, const PaintOptions& opt)

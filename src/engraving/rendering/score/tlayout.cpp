@@ -154,6 +154,7 @@
 #include "dom/tripletfeel.h"
 #include "dom/tuplet.h"
 
+#include "dom/bowpressure.h"
 #include "dom/vibrato.h"
 #include "dom/volta.h"
 
@@ -509,6 +510,10 @@ void TLayout::layoutItem(EngravingItem* item, LayoutContext& ctx)
         layoutTripletFeel(item_cast<const TripletFeel*>(item), static_cast<TripletFeel::LayoutData*>(ldata));
         break;
     case ElementType::TUPLET:           layoutTuplet(item_cast<Tuplet*>(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE:     layoutBowPressure(item_cast<BowPressure*>(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: layoutBowPressureSegment(item_cast<BowPressureSegment*>(item), ctx);
         break;
     case ElementType::VIBRATO:          layoutVibrato(item_cast<Vibrato*>(item), ctx);
         break;
@@ -6780,6 +6785,40 @@ void TLayout::fillTupletShape(const Tuplet* item, Tuplet::LayoutData* ldata)
     }
 
     ldata->setShape(s);
+}
+
+void TLayout::layoutBowPressureSegment(BowPressureSegment* item, LayoutContext&)
+{
+    LAYOUT_CALL_ITEM(item);
+    BowPressureSegment::LayoutData* ldata = item->mutldata();
+    if (item->staff()) {
+        ldata->setMag(item->staff()->staffMag(item->tick()));
+    }
+    if (item->spanner()->placeBelow()) {
+        ldata->setPosY(item->staff() ? item->staff()->staffHeight(item->tick()) : 0.0);
+    }
+
+    PointF defaultPos = item->defaultPos();
+    ldata->move(defaultPos);
+    if (item->spanner()->placeAbove()) {
+        // the default position is the side facing the staff, as it is below
+        ldata->moveY(-item->absoluteFromSpatium(item->bowPressure()->apexHeight()));
+    }
+
+    ldata->moveY(item->staffOffsetY());
+
+    const double width = std::max(item->pos2().x(), item->spatium()); // minimum size
+    const double height = item->absoluteFromSpatium(item->bowPressure()->apexHeight());
+    ldata->triangle = PolygonF({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width * 0.5, height) });
+    ldata->setBbox(0.0, 0.0, width, height);
+
+    Autoplace::autoplaceSpannerSegment(item, ldata);
+}
+
+void TLayout::layoutBowPressure(BowPressure* item, LayoutContext& ctx)
+{
+    LAYOUT_CALL_ITEM(item);
+    layoutLine(static_cast<SLine*>(item), ctx);
 }
 
 void TLayout::layoutVibratoSegment(VibratoSegment* item, LayoutContext&)
