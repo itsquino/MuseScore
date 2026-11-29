@@ -1022,6 +1022,7 @@ void Read500::pasteSymbols(XmlReader& e, ChordRest* dst)
                        || tag == "Ottava"
                        || tag == "Trill"
                        || tag == "LetRing"
+                       || tag == "BowPressure"
                        || tag == "Vibrato"
                        || tag == "PalmMute"
                        || tag == "WhammyBar"
