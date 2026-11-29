@@ -126,6 +126,8 @@ class TremoloBar;
 class Trill;
 class TrillSegment;
 
+class BowPressure;
+class BowPressureSegment;
 class Vibrato;
 class VibratoSegment;
 class Volta;
@@ -241,6 +243,7 @@ public:
     static void layout(TremoloBar* item, const Context& ctx);
     static void layout(Trill* item, const Context& ctx);
 
+    static void layout(BowPressure* item, const Context& ctx);
     static void layout(Vibrato* item, const Context& ctx);
     static void layout(Volta* item, const Context& ctx);
     static void layout(WhammyBar* item, const Context& ctx);
@@ -256,6 +259,7 @@ private:
     static void layout(PedalSegment* item, const Context& ctx);
     static void layout(TextLineSegment* item, const Context& ctx);
     static void layout(TrillSegment* item, const Context& ctx);
+    static void layout(BowPressureSegment* item, const Context& ctx);
     static void layout(VibratoSegment* item, const Context& ctx);
     static void layout(VoltaSegment* item, const Context& ctx);
     static void layout(WhammyBarSegment* item, const Context& ctx);

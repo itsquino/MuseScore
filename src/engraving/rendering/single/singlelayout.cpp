@@ -98,6 +98,7 @@
 #include "dom/tremolosinglechord.h"
 #include "dom/tremolotwochord.h"
 #include "dom/trill.h"
+#include "dom/bowpressure.h"
 #include "dom/vibrato.h"
 #include "dom/volta.h"
 #include "dom/whammybar.h"
@@ -253,6 +254,8 @@ void SingleLayout::layoutItem(EngravingItem* item)
         break;
     case ElementType::TRILL:        layout(toTrill(item), ctx);
         break;
+    case ElementType::BOW_PRESSURE: layout(toBowPressure(item), ctx);
+        break;
     case ElementType::VIBRATO:      layout(toVibrato(item), ctx);
         break;
     case ElementType::VOLTA:        layout(toVolta(item), ctx);
@@ -292,6 +295,8 @@ void SingleLayout::layoutLineSegment(LineSegment* item, const Context& ctx)
     case ElementType::TEXTLINE_SEGMENT:  layout(toTextLineSegment(item), ctx);
         break;
     case ElementType::TRILL_SEGMENT:     layout(toTrillSegment(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: layout(toBowPressureSegment(item), ctx);
         break;
     case ElementType::VIBRATO_SEGMENT:   layout(toVibratoSegment(item), ctx);
         break;
@@ -1910,6 +1915,22 @@ void SingleLayout::layout(TrillSegment* item, const Context& ctx)
     } else {
         item->symbolLine(SymId::wiggleTrill, SymId::wiggleTrill);
     }
+
+    item->setOffset(PointF());
+}
+
+void SingleLayout::layout(BowPressure* item, const Context& ctx)
+{
+    layoutLine(static_cast<SLine*>(item), ctx);
+}
+
+void SingleLayout::layout(BowPressureSegment* item, const Context&)
+{
+    BowPressureSegment::LayoutData* ldata = item->mutldata();
+    const double width = item->pos2().x();
+    const double apexHeight = item->absoluteFromSpatium(item->bowPressure()->apexHeight());
+    ldata->triangle = PolygonF({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width * 0.5, apexHeight) });
+    ldata->setBbox(0.0, 0.0, width, apexHeight);
 
     item->setOffset(PointF());
 }
