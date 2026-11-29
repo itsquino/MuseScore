@@ -326,6 +326,7 @@
     <SpannerMap>
       <BowPressure>
         <bowPressureApexHeight>3</bowPressureApexHeight>
+        <bowPressureApexPosition>0.25</bowPressureApexPosition>
         <track2>0</track2>
         <startTick>2/1</startTick>
         <ticks>8/4</ticks>

@@ -27,6 +27,7 @@
 
 #include "../dom/articulation.h"
 #include "../dom/beam.h"
+#include "../dom/bowpressure.h"
 #include "../dom/chord.h"
 #include "../dom/chordbracket.h"
 #include "../dom/guitarbend.h"
@@ -324,6 +325,11 @@ void Flip::flipHorizontally(Transaction&, Score* score)
             ChordBracket* cb = toChordBracket(e);
             flipOnce(cb, [cb] {
                 cb->undoChangeProperty(Pid::BRACKET_RIGHT_SIDE, !cb->rightSide());
+            });
+        } else if (e->isBowPressureSegment() || e->isBowPressure()) {
+            BowPressure* bowPressure = e->isBowPressure() ? toBowPressure(e) : toBowPressureSegment(e)->bowPressure();
+            flipOnce(bowPressure, [bowPressure] {
+                bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_POSITION, 1.0 - bowPressure->apexPosition());
             });
         }
     }

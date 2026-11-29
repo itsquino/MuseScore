@@ -623,6 +623,9 @@ class EngravingItem : public apiv1::ScoreElement
     /// For bow pressures: The height of the apex of the triangle.
     ///\since MuseScore 5.0
     API_PROPERTY(bowPressureApexHeight,   BOW_PRESSURE_APEX_HEIGHT)
+    /// For bow pressures: Where the apex sits, from 0 at the start to 1 at the end.
+    ///\since MuseScore 5.0
+    API_PROPERTY_T(qreal, bowPressureApexPosition, BOW_PRESSURE_APEX_POSITION)
     /// For hairpins: The velocity change.
     API_PROPERTY_T(int, veloChange,       VELO_CHANGE)
     /// The way a hairpin interpolates between values.

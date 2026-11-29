@@ -4727,7 +4727,8 @@ void TRead::read(BowPressure* b, XmlReader& e, ReadContext& ctx)
 
     while (e.readNextStartElement()) {
         const AsciiStringView tag(e.name());
-        if (readProperty(b, tag, e, ctx, Pid::BOW_PRESSURE_APEX_HEIGHT)) {
+        if (readProperty(b, tag, e, ctx, Pid::BOW_PRESSURE_APEX_HEIGHT)
+            || readProperty(b, tag, e, ctx, Pid::BOW_PRESSURE_APEX_POSITION)) {
         } else if (!readProperties(static_cast<SLine*>(b), e, ctx)) {
             e.unknown();
         }

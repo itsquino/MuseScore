@@ -415,6 +415,7 @@
         <track>0</track>
         </BowPressure>
       <BowPressure>
+        <bowPressureApexPosition>0.25</bowPressureApexPosition>
         <track2>0</track2>
         <startTick>4/1</startTick>
         <ticks>8/4</ticks>
@@ -422,6 +423,7 @@
         <track>0</track>
         </BowPressure>
       <BowPressure>
+        <bowPressureApexPosition>0.75</bowPressureApexPosition>
         <track2>0</track2>
         <startTick>6/1</startTick>
         <ticks>8/4</ticks>
@@ -429,6 +431,7 @@
         <track>0</track>
         </BowPressure>
       <BowPressure>
+        <bowPressureApexPosition>0</bowPressureApexPosition>
         <track2>0</track2>
         <startTick>8/1</startTick>
         <ticks>4/4</ticks>
@@ -436,6 +439,7 @@
         <track>0</track>
         </BowPressure>
       <BowPressure>
+        <bowPressureApexPosition>1</bowPressureApexPosition>
         <track2>0</track2>
         <startTick>9/1</startTick>
         <ticks>4/4</ticks>

@@ -36,6 +36,7 @@ using namespace mu;
 using namespace mu::engraving;
 
 static const Spatium DEFAULT_APEX_HEIGHT(1.5);
+static const double DEFAULT_APEX_POSITION(0.5);
 
 namespace mu::engraving {
 //---------------------------------------------------------
@@ -53,7 +54,7 @@ BowPressureSegment::BowPressureSegment(BowPressure* sp)
 
 PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
 {
-    if (pid == Pid::PLACEMENT || pid == Pid::BOW_PRESSURE_APEX_HEIGHT) {
+    if (pid == Pid::PLACEMENT || pid == Pid::BOW_PRESSURE_APEX_HEIGHT || pid == Pid::BOW_PRESSURE_APEX_POSITION) {
         return PropertyDelegate(spanner());
     }
     return LineSegment::resolvePropertyDelegate(pid);
@@ -194,6 +195,7 @@ BowPressure::BowPressure(DummyParent* parent)
 {
     initElementStyle(&bowPressureStyle);
     m_apexHeight = DEFAULT_APEX_HEIGHT;
+    m_apexPosition = DEFAULT_APEX_POSITION;
 }
 
 //---------------------------------------------------------
@@ -243,6 +245,9 @@ PropertyValue BowPressure::getProperty(Pid propertyId) const
     if (propertyId == Pid::BOW_PRESSURE_APEX_HEIGHT) {
         return m_apexHeight;
     }
+    if (propertyId == Pid::BOW_PRESSURE_APEX_POSITION) {
+        return m_apexPosition;
+    }
     return SLine::getProperty(propertyId);
 }
 
@@ -255,6 +260,9 @@ bool BowPressure::setProperty(Pid propertyId, const PropertyValue& val)
     switch (propertyId) {
     case Pid::BOW_PRESSURE_APEX_HEIGHT:
         m_apexHeight = val.value<Spatium>();
+        break;
+    case Pid::BOW_PRESSURE_APEX_POSITION:
+        m_apexPosition = val.toDouble();
         break;
     case Pid::COLOR:
         setColor(val.value<Color>());
@@ -276,6 +284,8 @@ PropertyValue BowPressure::propertyDefault(Pid propertyId) const
     switch (propertyId) {
     case Pid::BOW_PRESSURE_APEX_HEIGHT:
         return DEFAULT_APEX_HEIGHT;
+    case Pid::BOW_PRESSURE_APEX_POSITION:
+        return DEFAULT_APEX_POSITION;
     case Pid::PLACEMENT:
         return style().styleV(Sid::bowPressurePlacement);
     default:

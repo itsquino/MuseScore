@@ -95,7 +95,8 @@ public:
     Spatium apexHeight() const { return m_apexHeight; }
     void setApexHeight(Spatium height) { m_apexHeight = height; }
 
-    double apexPosition() const { return 0.5; } // in the middle
+    double apexPosition() const { return m_apexPosition; }
+    void setApexPosition(double position) { m_apexPosition = position; }
 
     double tickFraction(const Fraction& tick) const;
     Spatium depthAt(double fraction) const;
@@ -105,5 +106,6 @@ protected:
 
 private:
     Spatium m_apexHeight;
+    double m_apexPosition;
 };
 } // namespace mu::engraving

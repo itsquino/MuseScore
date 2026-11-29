@@ -35,6 +35,8 @@
 #include "engraving/dom/system.h"
 #include "engraving/dom/textline.h"
 #include "engraving/editing/editdata.h"
+#include "engraving/editing/flip.h"
+#include "engraving/editing/transaction/transaction.h"
 #include "engraving/rendering/iscorerenderer.h"
 #include "engraving/rendering/single/singlerenderer.h"
 
@@ -62,11 +64,13 @@ protected:
     BowPressure* m_bowPressure = nullptr;
 };
 
-TEST_F(Engraving_BowPressureTests, writeReadApexHeight)
+TEST_F(Engraving_BowPressureTests, writeReadApexHeightAndPosition)
 {
-    // [GIVEN] A bow pressure with a non-default apex height
+    // [GIVEN] A bow pressure with a non-default apex height and position
     const Spatium height(2.5);
+    const double position = 0.2;
     m_bowPressure->setApexHeight(height);
+    m_bowPressure->setApexPosition(position);
 
     // [WHEN] It is written and read back
     std::unique_ptr<EngravingItem> readItem(ScoreRW::writeReadElement(m_bowPressure));
@@ -74,8 +78,9 @@ TEST_F(Engraving_BowPressureTests, writeReadApexHeight)
     ASSERT_TRUE(readItem->isBowPressure());
     const BowPressure* readBowPressure = toBowPressure(readItem.get());
 
-    // [THEN] The copy has the same value
+    // [THEN] The copy has the same values
     EXPECT_EQ(readBowPressure->apexHeight(), height);
+    EXPECT_DOUBLE_EQ(readBowPressure->apexPosition(), position);
 }
 
 static const String BOW_PRESSURE_DATA_DIR(u"bowpressure_data/");
@@ -161,7 +166,7 @@ protected:
     BowPressure* m_bowPressure = nullptr; // over the first bar
 };
 
-TEST_F(Engraving_BowPressureScoreTests, layoutBuildsTriangleFromApexHeight)
+TEST_F(Engraving_BowPressureScoreTests, layoutBuildsTriangleFromApexHeightAndPosition)
 {
     // [GIVEN] The fixture's bow pressure
     const BowPressureSegment* segment = frontSegment(m_bowPressure);
@@ -183,13 +188,14 @@ TEST_F(Engraving_BowPressureScoreTests, layoutBuildsTriangleFromApexHeight)
     // [THEN] The tip is in the middle, at full height
     expectSlice(0.5);
 
-    // [WHEN] The apex height changes
+    // [WHEN] The apex height and position change
     m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
     m_bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_HEIGHT, Spatium(3.0));
+    m_bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_POSITION, 0.25);
     m_score->endCmd();
 
     // [THEN] The tip and the bbox follow
-    expectSlice(0.5);
+    expectSlice(0.25);
 }
 
 TEST_F(Engraving_BowPressureScoreTests, dragApertureGripChangesApexHeight)
@@ -245,8 +251,11 @@ TEST_F(Engraving_BowPressureScoreTests, dragApertureGripStaysWithinLimits)
 
 TEST_F(Engraving_BowPressureScoreTests, triangleIsSlicedAtSystemBreaks)
 {
-    // [GIVEN] A bow pressure over bars 1 to 12, across three systems, with the apex inside the second
-    BowPressure* bowPressure = addBowPressure(Fraction(0, 1), Fraction(12, 1));
+    // [GIVEN] A bow pressure over the whole score, across several systems
+    BowPressure* bowPressure = addBowPressure(m_score->firstMeasure()->tick(), m_score->lastMeasure()->endTick());
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_POSITION, 0.3);
+    m_score->endCmd();
     const std::vector<SpannerSegment*>& segments = bowPressure->spannerSegments();
     ASSERT_GT(segments.size(), 1u);
 
@@ -281,6 +290,34 @@ TEST_F(Engraving_BowPressureScoreTests, triangleIsSlicedAtSystemBreaks)
     EXPECT_DOUBLE_EQ(toBowPressureSegment(segments.back())->ldata()->slice[2].y(), 0.0);
 }
 
+TEST_F(Engraving_BowPressureScoreTests, apexOnSystemBreakIsTheCornerOfBothSegments)
+{
+    // [GIVEN] A bow pressure over the whole score, with the apex on the first system break
+    BowPressure* bowPressure = addBowPressure(m_score->firstMeasure()->tick(), m_score->lastMeasure()->endTick());
+    const std::vector<SpannerSegment*>& segments = bowPressure->spannerSegments();
+    ASSERT_GT(segments.size(), 1u);
+    const double breakFraction = toBowPressureSegment(segments.front())->endFraction();
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_POSITION, breakFraction);
+    m_score->endCmd();
+
+    const BowPressureSegment* before = toBowPressureSegment(segments[0]);
+    const BowPressureSegment* after = toBowPressureSegment(segments[1]);
+    const double apexDepth = before->absoluteFromSpatium(bowPressure->apexHeight());
+
+    // [THEN] Both segments have the apex grip
+    EXPECT_TRUE(before->containsApex());
+    EXPECT_TRUE(after->containsApex());
+    EXPECT_EQ(before->gripsCount(), 4);
+    EXPECT_EQ(after->gripsCount(), 4);
+
+    // [THEN] Neither slice has a fifth point; their shared corner is at full depth
+    EXPECT_EQ(before->ldata()->slice.size(), 4u);
+    EXPECT_EQ(after->ldata()->slice.size(), 4u);
+    EXPECT_DOUBLE_EQ(before->ldata()->slice[2].y(), apexDepth);
+    EXPECT_DOUBLE_EQ(after->ldata()->slice.back().y(), apexDepth);
+}
+
 TEST_F(Engraving_BowPressureScoreTests, withoutAutoplaceTheTriangleStaysOutOfTheStaff)
 {
     // [GIVEN] The fixture's bow pressure, above the staff at the default height, with autoplace off
@@ -298,9 +335,12 @@ TEST_F(Engraving_BowPressureScoreTests, withoutAutoplaceTheTriangleStaysOutOfThe
 
 TEST_F(Engraving_BowPressureScoreTests, zeroLengthBowPressureShowsTheWholeTriangle)
 {
-    // [GIVEN] A zero-length bow pressure
+    // [GIVEN] A zero-length bow pressure, with the apex at its start
     const Fraction tick = m_score->firstMeasure()->nextMeasure()->tick();
     BowPressure* bowPressure = addBowPressure(tick, tick);
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    bowPressure->undoChangeProperty(Pid::BOW_PRESSURE_APEX_POSITION, 0.0);
+    m_score->endCmd();
     ASSERT_FALSE(bowPressure->segmentsEmpty());
     const BowPressureSegment* segment = frontSegment(bowPressure);
 
@@ -349,9 +389,25 @@ TEST_F(Engraving_BowPressureScoreTests, bowPressureSavedInAScoreFileIsRead)
     ASSERT_TRUE(found->second->isBowPressure());
     const BowPressure* saved = toBowPressure(found->second);
 
-    // [THEN] It has the saved length and apex height
+    // [THEN] It has the saved length, apex height and apex position
     EXPECT_EQ(saved->tick2(), bar3->nextMeasure()->endTick());
     EXPECT_EQ(saved->apexHeight(), Spatium(3.0));
+    EXPECT_DOUBLE_EQ(saved->apexPosition(), 0.25);
+}
+
+TEST_F(Engraving_BowPressureScoreTests, flipHorizontallyMirrorsTheApexPosition)
+{
+    // [GIVEN] The fixture's bow pressure, selected, with the apex a quarter of the way in
+    m_bowPressure->setApexPosition(0.25);
+    m_score->select(frontSegment(m_bowPressure));
+
+    // [WHEN] It is flipped horizontally
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    Flip::flipHorizontally(m_score->transactionManager()->currentOrDummyTransaction(), m_score);
+    m_score->endCmd();
+
+    // [THEN] The apex is a quarter of the way from the end
+    EXPECT_DOUBLE_EQ(m_bowPressure->apexPosition(), 0.75);
 }
 
 TEST_F(Engraving_BowPressureScoreTests, rangeDeleteShortensAPartlyCoveredBowPressure)

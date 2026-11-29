@@ -3534,6 +3534,7 @@ void TWrite::write(const BowPressure* item, XmlWriter& xml, WriteContext& ctx)
     }
     xml.startElement(item);
     writeProperty(item, xml, Pid::BOW_PRESSURE_APEX_HEIGHT);
+    writeProperty(item, xml, Pid::BOW_PRESSURE_APEX_POSITION);
     writeProperties(static_cast<const SLine*>(item), xml, ctx);
     xml.endElement();
 }
