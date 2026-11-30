@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import QtQuick
+import QtQuick.Layouts
 
 import Muse.Ui
 import Muse.UiComponents
@@ -37,24 +38,69 @@ Column {
 
     objectName: "BowPressureSettings"
 
+    width: parent.width
     spacing: 12
 
     function focusOnFirst() {
-        heightSection.focusOnFirst()
+        tabBar.focusOnCurrentTab()
     }
 
-    SpinBoxPropertyView {
-        id: heightSection
-        titleText: qsTrc("propertiespanel", "Height")
-        propertyItem: root.model ? root.model.height : null
+    PropertiesPanelTabBar {
+        id: tabBar
 
-        step: 0.1
-        maxValue: 10
-        minValue: 0.1
-        decimals: 2
+        PropertiesPanelTabButton {
+            text: qsTrc("propertiespanel", "Position")
+            maxWidth: tabBar.truncatedItemWidth
 
-        navigationName: "Height"
-        navigationPanel: root.navigationPanel
-        navigationRowStart: root.navigationRowStart
+            navigation.name: "PositionTab"
+            navigation.panel: root.navigationPanel
+            navigation.row: root.navigationRowStart
+        }
+
+        PropertiesPanelTabButton {
+            text: qsTrc("propertiespanel", "Style")
+            maxWidth: tabBar.truncatedItemWidth
+
+            navigation.name: "StyleTab"
+            navigation.panel: root.navigationPanel
+            navigation.row: root.navigationRowStart + 1
+        }
+    }
+
+    StackLayout {
+        width: parent.width
+        currentIndex: tabBar.currentIndex
+
+        height: itemAt(currentIndex).implicitHeight
+
+        PlacementSection {
+            height: implicitHeight
+
+            propertyItem: root.model ? root.model.placement : null
+
+            navigationPanel: root.navigationPanel
+            navigationRowStart: root.navigationRowStart + 2
+        }
+
+        Column {
+            height: implicitHeight
+
+            spacing: 12
+
+            SpinBoxPropertyView {
+                id: heightSection
+                titleText: qsTrc("propertiespanel", "Height")
+                propertyItem: root.model ? root.model.height : null
+
+                step: 0.1
+                maxValue: 10
+                minValue: 0.1
+                decimals: 2
+
+                navigationName: "Height"
+                navigationPanel: root.navigationPanel
+                navigationRowStart: root.navigationRowStart + 1000
+            }
+        }
     }
 }
