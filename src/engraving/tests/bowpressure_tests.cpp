@@ -33,6 +33,7 @@
 #include "engraving/dom/masterscore.h"
 #include "engraving/dom/measure.h"
 #include "engraving/dom/system.h"
+#include "engraving/dom/textline.h"
 #include "engraving/editing/editdata.h"
 #include "engraving/rendering/iscorerenderer.h"
 #include "engraving/rendering/single/singlerenderer.h"
@@ -103,16 +104,34 @@ protected:
     BowPressure* addBowPressure(const Fraction& startTick, const Fraction& endTick)
     {
         BowPressure* bowPressure = Factory::createBowPressure(m_score->dummy());
-        bowPressure->setTrack(0);
-        bowPressure->setTrack2(0);
-        bowPressure->setTick(startTick);
-        bowPressure->setTick2(endTick);
+        addSpanner(bowPressure, startTick, endTick);
+        return bowPressure;
+    }
+
+    TextLine* addTextLine(const Fraction& startTick, const Fraction& endTick)
+    {
+        TextLine* textLine = Factory::createTextLine(m_score->dummy());
+        textLine->setBeginText(u"S.T.");
+        addSpanner(textLine, startTick, endTick);
+        return textLine;
+    }
+
+    void addSpanner(Spanner* spanner, const Fraction& startTick, const Fraction& endTick)
+    {
+        spanner->setTrack(0);
+        spanner->setTrack2(0);
+        spanner->setTick(startTick);
+        spanner->setTick2(endTick);
 
         m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
-        m_score->undoAddElement(bowPressure);
+        m_score->undoAddElement(spanner);
         m_score->endCmd();
+    }
 
-        return bowPressure;
+    static RectF placedBox(const Spanner* spanner)
+    {
+        const SpannerSegment* segment = spanner->frontSegment();
+        return segment->shape().translated(segment->pos()).bbox();
     }
 
     static BowPressureSegment* frontSegment(BowPressure* bowPressure)
@@ -385,4 +404,36 @@ TEST_F(Engraving_BowPressureScoreTests, layoutOfOnlyTheLineSurvivesASystemWithou
     EXPECT_DOUBLE_EQ(segment->startFraction(), 0.0);
     EXPECT_DOUBLE_EQ(segment->endFraction(), 1.0);
     EXPECT_TRUE(segment->ldata()->bbox().isValid());
+}
+
+TEST_F(Engraving_BowPressureScoreTests, textLineOverTheSameNotesKeepsClearAboveTheBowPressure)
+{
+    // [GIVEN] A text line added after the fixture's bow pressure over bar 1
+    const Measure* bar1 = m_score->firstMeasure();
+    const TextLine* textLineAfter = addTextLine(bar1->tick(), bar1->endTick());
+
+    // [GIVEN] A text line and then a bow pressure over bar 2
+    const Measure* bar2 = bar1->nextMeasure();
+    const TextLine* textLineBefore = addTextLine(bar2->tick(), bar2->endTick());
+    const BowPressure* bowPressure = addBowPressure(bar2->tick(), bar2->endTick());
+
+    // [THEN] In either order the text line sits clear above the bow pressure
+    auto expectAbove = [](const Spanner* text, const Spanner* bow) {
+        const RectF textBox = placedBox(text);
+        const RectF bowBox = placedBox(bow);
+        EXPECT_FALSE(textBox.intersects(bowBox));
+        EXPECT_LE(textBox.bottom(), bowBox.top());
+    };
+    expectAbove(textLineAfter, m_bowPressure);
+    expectAbove(textLineBefore, bowPressure);
+
+    // [WHEN] The first bow pressure is moved up onto its text line, as a drag would leave it
+    BowPressureSegment* segment = frontSegment(m_bowPressure);
+    const PointF ontoTextLine(0.0, placedBox(textLineAfter).center().y() - placedBox(m_bowPressure).center().y());
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    segment->undoChangeProperty(Pid::OFFSET, segment->offset() + ontoTextLine);
+    m_score->endCmd();
+
+    // [THEN] The text line has given way
+    expectAbove(textLineAfter, m_bowPressure);
 }
