@@ -1291,6 +1291,7 @@ muse::ByteArray Selection::symbolListMimeData() const
         case ElementType::OTTAVA_SEGMENT:
         case ElementType::TRILL_SEGMENT:
         case ElementType::LET_RING_SEGMENT:
+        case ElementType::BOW_PRESSURE_SEGMENT:
         case ElementType::VIBRATO_SEGMENT:
         case ElementType::PALM_MUTE_SEGMENT:
         case ElementType::WHAMMY_BAR_SEGMENT:
@@ -1301,6 +1302,7 @@ muse::ByteArray Selection::symbolListMimeData() const
         case ElementType::PEDAL_SEGMENT:
             e = toSpannerSegment(e)->spanner();
             [[fallthrough]];
+        case ElementType::BOW_PRESSURE:
         case ElementType::SLUR:
         case ElementType::HAMMER_ON_PULL_OFF:
         case ElementType::HAIRPIN:

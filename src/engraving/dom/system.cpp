@@ -547,6 +547,7 @@ void System::add(EngravingItem* el)
     case ElementType::HAIRPIN_SEGMENT:
     case ElementType::OTTAVA_SEGMENT:
     case ElementType::TRILL_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     case ElementType::VIBRATO_SEGMENT:
     case ElementType::VOLTA_SEGMENT:
     case ElementType::SLUR_SEGMENT:
@@ -636,6 +637,7 @@ void System::remove(EngravingItem* el)
     case ElementType::HAIRPIN_SEGMENT:
     case ElementType::OTTAVA_SEGMENT:
     case ElementType::TRILL_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     case ElementType::VIBRATO_SEGMENT:
     case ElementType::VOLTA_SEGMENT:
     case ElementType::SLUR_SEGMENT:

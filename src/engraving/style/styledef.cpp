@@ -2286,6 +2286,10 @@ const std::array<StyleDef::StyleValue, size_t(Sid::STYLES)> StyleDef::styleValue
     styleDef(jianpuDiminutionBeamDistance,               0.3_sp),
     styleDef(jianpuDiminutionBeamPlacement,              PlacementV::BELOW),
     styleDef(jianpuDurationLineThickness,                0.1_sp),
+    styleDef(bowPressurePlacement,                       PlacementV::ABOVE),
+    styleDef(bowPressurePosAbove,                        PointF(.0, -1)),
+    styleDef(bowPressurePosBelow,                        PointF(.0, 1)),
+    styleDef(bowPressureMinDistance,                     1.0_sp),
 } };
 
 #undef styleDef

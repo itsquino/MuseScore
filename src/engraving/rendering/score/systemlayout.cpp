@@ -1360,6 +1360,8 @@ void SystemLayout::layoutSystemElements(System* system, LayoutContext& ctx)
 
     layoutDynamicExpressionAndHairpins(elementsToLayout, ctx);
 
+    // before the other lines, so that they give way to a bow pressure as they do to a hairpin
+    processLines(system, ctx, elementsToLayout.bowPressures);
     processLines(system, ctx, elementsToLayout.allOtherSpanners);
 
     for (MeasureNumber* mno : elementsToLayout.measureNumbers) {
@@ -1700,6 +1702,9 @@ void SystemLayout::collectSpannersToLayout(ElementsToLayout& elements, const Lay
                 if (!spanner->staff()->staffType()->isTabStaff()) {
                     elements.ottavas.push_back(spanner);
                 }
+                break;
+            case ElementType::BOW_PRESSURE:
+                elements.bowPressures.push_back(spanner);
                 break;
             default:
                 elements.allOtherSpanners.push_back(spanner);

@@ -91,6 +91,7 @@ Loader {
             case PropertiesPanelAbstractModel.TYPE_HOOK: return noteComp
             case PropertiesPanelAbstractModel.TYPE_FERMATA: return fermataComp
             case PropertiesPanelAbstractModel.TYPE_GLISSANDO: return glissandoComp
+            case PropertiesPanelAbstractModel.TYPE_BOW_PRESSURE: return bowPressureComp
             case PropertiesPanelAbstractModel.TYPE_VIBRATO: return vibratoComp
             case PropertiesPanelAbstractModel.TYPE_SLUR:
             case PropertiesPanelAbstractModel.TYPE_TIE:
@@ -181,6 +182,15 @@ Loader {
         id: glissandoComp
         GlissandoSettings { 
             model: root.model as GlissandoSettingsModel
+            navigationPanel: root.navigationPanel
+            navigationRowStart: root.navigationRowStart
+        }
+    }
+
+    Component {
+        id: bowPressureComp
+        BowPressureSettings {
+            model: root.model as BowPressureSettingsModel
             navigationPanel: root.navigationPanel
             navigationRowStart: root.navigationRowStart
         }

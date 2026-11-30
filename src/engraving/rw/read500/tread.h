@@ -178,6 +178,7 @@ class TremoloTwoChord;
 class TremoloBar;
 class Trill;
 class Tuplet;
+class BowPressure;
 class Vibrato;
 class Volta;
 }
@@ -335,6 +336,7 @@ public:
     static void read(TremoloBar* b, XmlReader& xml, ReadContext& ctx);
     static void read(Trill* t, XmlReader& xml, ReadContext& ctx);
     static void read(Tuplet* t, XmlReader& xml, ReadContext& ctx);
+    static void read(BowPressure* v, XmlReader& xml, ReadContext& ctx);
     static void read(Vibrato* v, XmlReader& xml, ReadContext& ctx);
     static void read(Volta* v, XmlReader& xml, ReadContext& ctx);
 

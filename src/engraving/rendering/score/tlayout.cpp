@@ -154,6 +154,7 @@
 #include "dom/tripletfeel.h"
 #include "dom/tuplet.h"
 
+#include "dom/bowpressure.h"
 #include "dom/vibrato.h"
 #include "dom/volta.h"
 
@@ -509,6 +510,10 @@ void TLayout::layoutItem(EngravingItem* item, LayoutContext& ctx)
         layoutTripletFeel(item_cast<const TripletFeel*>(item), static_cast<TripletFeel::LayoutData*>(ldata));
         break;
     case ElementType::TUPLET:           layoutTuplet(item_cast<Tuplet*>(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE:     layoutBowPressure(item_cast<BowPressure*>(item), ctx);
+        break;
+    case ElementType::BOW_PRESSURE_SEGMENT: layoutBowPressureSegment(item_cast<BowPressureSegment*>(item), ctx);
         break;
     case ElementType::VIBRATO:          layoutVibrato(item_cast<Vibrato*>(item), ctx);
         break;
@@ -6780,6 +6785,55 @@ void TLayout::fillTupletShape(const Tuplet* item, Tuplet::LayoutData* ldata)
     }
 
     ldata->setShape(s);
+}
+
+void TLayout::layoutBowPressureSegment(BowPressureSegment* item, LayoutContext&)
+{
+    LAYOUT_CALL_ITEM(item);
+    BowPressureSegment::LayoutData* ldata = item->mutldata();
+    if (item->staff()) {
+        ldata->setMag(item->staff()->staffMag(item->tick()));
+    }
+    if (item->spanner()->placeBelow()) {
+        ldata->setPosY(item->staff() ? item->staff()->staffHeight(item->tick()) : 0.0);
+    }
+
+    PointF defaultPos = item->defaultPos();
+    ldata->move(defaultPos);
+    if (item->spanner()->placeAbove()) {
+        // the default position is the side facing the staff, as it is below
+        ldata->moveY(-item->absoluteFromSpatium(item->bowPressure()->apexHeight()));
+    }
+
+    ldata->moveY(item->staffOffsetY());
+
+    ldata->slice = bowPressureSlice(item);
+    ldata->setBbox(ldata->slice.boundingRect());
+
+    Autoplace::autoplaceSpannerSegment(item, ldata);
+}
+
+PolygonF TLayout::bowPressureSlice(const BowPressureSegment* item)
+{
+    const BowPressure* bowPressure = item->bowPressure();
+    const double width = item->drawnLength();
+    const double start = item->startFraction();
+    const double end = item->endFraction();
+    auto depth = [&](double fraction) { return item->absoluteFromSpatium(bowPressure->depthAt(fraction)); };
+
+    PolygonF slice({ PointF(0.0, 0.0), PointF(width, 0.0), PointF(width, depth(end)) });
+    // an apex on a system break is already a corner of the slice
+    if (start < bowPressure->apexPosition() && bowPressure->apexPosition() < end) {
+        slice << item->apexOffset();
+    }
+    slice << PointF(0.0, depth(start));
+    return slice;
+}
+
+void TLayout::layoutBowPressure(BowPressure* item, LayoutContext& ctx)
+{
+    LAYOUT_CALL_ITEM(item);
+    layoutLine(static_cast<SLine*>(item), ctx);
 }
 
 void TLayout::layoutVibratoSegment(VibratoSegment* item, LayoutContext&)
