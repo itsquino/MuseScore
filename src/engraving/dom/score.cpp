@@ -1158,6 +1158,7 @@ void Score::addElement(EngravingItem* element)
     // fall through
 
     case ElementType::VOLTA:
+    case ElementType::BOW_PRESSURE:
     case ElementType::TRILL:
     case ElementType::VIBRATO:
     case ElementType::PEDAL:
@@ -1354,6 +1355,7 @@ void Score::removeElement(EngravingItem* element)
     // fall through
 
     case ElementType::VOLTA:
+    case ElementType::BOW_PRESSURE:
     case ElementType::TRILL:
     case ElementType::VIBRATO:
     case ElementType::PEDAL:

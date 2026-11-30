@@ -1594,6 +1594,7 @@ void Score::deleteItem(EngravingItem* el)
     case ElementType::OTTAVA_SEGMENT:
     case ElementType::HAIRPIN_SEGMENT:
     case ElementType::TRILL_SEGMENT:
+    case ElementType::BOW_PRESSURE_SEGMENT:
     case ElementType::VIBRATO_SEGMENT:
     case ElementType::TEXTLINE_SEGMENT:
     case ElementType::VOLTA_SEGMENT:
@@ -2037,6 +2038,7 @@ void Score::deleteOrShortenOutSpannersFromRange(const Fraction& t1, const Fracti
         ElementType::HAIRPIN,
         ElementType::OTTAVA,
         ElementType::TRILL,
+        ElementType::BOW_PRESSURE,
         ElementType::VIBRATO,
     };
 
@@ -4327,6 +4329,7 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
             && et != ElementType::HAIRPIN
             && et != ElementType::OTTAVA
             && et != ElementType::TRILL
+            && et != ElementType::BOW_PRESSURE
             && et != ElementType::VIBRATO
             && et != ElementType::TEXTLINE
             && et != ElementType::PEDAL
@@ -4399,6 +4402,7 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
             ElementType::TRILL,
             ElementType::SLUR,
             ElementType::HAMMER_ON_PULL_OFF,
+            ElementType::BOW_PRESSURE,
             ElementType::VIBRATO,
             ElementType::TEXTLINE,
             ElementType::PEDAL,
@@ -4618,6 +4622,7 @@ void Score::undoAddElement(EngravingItem* element, bool addToLinkedStaves, bool 
                    || element->isHairpin()
                    || element->isOttava()
                    || element->isTrill()
+                   || element->isBowPressure()
                    || element->isVibrato()
                    || element->isTextLine()
                    || element->isPedal()

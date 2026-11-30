@@ -49,6 +49,8 @@ class BarLine;
 class Beam;
 class BeamSegment;
 class Bend;
+class BowPressure;
+class BowPressureSegment;
 class Box;
 class Bracket;
 class BracketItem;
@@ -537,6 +539,8 @@ public:
     CONVERT(TappingHalfSlur, TAPPING_HALF_SLUR)
     CONVERT(TappingHalfSlurSegment, TAPPING_HALF_SLUR_SEGMENT)
     CONVERT(JianpuOctaveDot, JIANPU_OCTAVE_DOT)
+    CONVERT(BowPressure, BOW_PRESSURE)
+    CONVERT(BowPressureSegment, BOW_PRESSURE_SEGMENT)
 #undef CONVERT
 
     virtual bool isEngravingItem() const { return false; }   // overridden in element.h
@@ -585,6 +589,7 @@ public:
                || isTextLineBaseSegment()
                || isTrillSegment()
                || isVibratoSegment()
+               || isBowPressureSegment()
                || isGuitarBendSegment()
                || isGuitarBendHoldSegment()
         ;
@@ -633,7 +638,8 @@ public:
 
     bool isSLine() const
     {
-        return isTextLineBase() || isTrill() || isGlissando() || isVibrato() || isGuitarBend() || isGuitarBendHold();
+        return isTextLineBase() || isTrill() || isGlissando() || isVibrato() || isBowPressure()
+               || isGuitarBend() || isGuitarBendHold();
     }
 
     bool isSpanner() const
@@ -881,5 +887,7 @@ CONVERT(HammerOnPullOffText)
 CONVERT(Tapping)
 CONVERT(TappingHalfSlur)
 CONVERT(TappingHalfSlurSegment)
+CONVERT(BowPressure)
+CONVERT(BowPressureSegment)
 #undef CONVERT
 }

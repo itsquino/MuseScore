@@ -195,6 +195,9 @@ class TripletFeel;
 class Trill;
 class Tuplet;
 
+class BowPressure;
+class BowPressureSegment;
+
 class VibratoSegment;
 class Vibrato;
 class Volta;
@@ -376,6 +379,10 @@ public:
     static void layoutTripletFeel(const TripletFeel* item, TripletFeel::LayoutData* ldata);
     static void layoutTuplet(Tuplet* item, LayoutContext& ctx);
     static void fillTupletShape(const Tuplet* item, Tuplet::LayoutData* ldata);
+
+    static void layoutBowPressure(BowPressure* item, LayoutContext& ctx);
+    static void layoutBowPressureSegment(BowPressureSegment* item, LayoutContext& ctx);
+    static PolygonF bowPressureSlice(const BowPressureSegment* item);
 
     static void layoutVibrato(Vibrato* item, LayoutContext& ctx);
     static void layoutVibratoSegment(VibratoSegment* item, LayoutContext& ctx);

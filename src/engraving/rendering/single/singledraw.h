@@ -160,6 +160,9 @@ class TrillSegment;
 class TripletFeel;
 class Tuplet;
 
+class BowPressure;
+class BowPressureSegment;
+
 class Vibrato;
 class VibratoSegment;
 class Volta;
@@ -282,6 +285,8 @@ private:
     static void draw(const TrillSegment* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const TripletFeel* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const Tuplet* item, muse::draw::Painter* painter, const PaintOptions& opt);
+
+    static void draw(const BowPressureSegment* item, muse::draw::Painter* painter, const PaintOptions& opt);
 
     static void draw(const VibratoSegment* item, muse::draw::Painter* painter, const PaintOptions& opt);
     static void draw(const VoltaSegment* item, muse::draw::Painter* painter, const PaintOptions& opt);

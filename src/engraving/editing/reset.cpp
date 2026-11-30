@@ -112,6 +112,7 @@ void Reset::resetToDefaultLayout(Transaction& tx, Score* score)
         Sid::pedalPlacement,
         Sid::trillPlacement,
         Sid::vibratoPlacement,
+        Sid::bowPressurePlacement,
         Sid::harmonyPlacement,
         Sid::romanNumeralPlacement,
         Sid::nashvilleNumberPlacement,

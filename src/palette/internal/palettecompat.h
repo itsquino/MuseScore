@@ -34,6 +34,7 @@ public:
     static void removeOldItemsIfNeeded(Palette& palette);
 
 private:
+    static void addNewArticulationItems(Palette& articulationsPalette, engraving::Score* paletteScore);
     static void addNewGuitarItems(Palette& guitarPalette, engraving::Score* paletteScore);
     static void addNewBracketItems(Palette& bracketsPalette, engraving::Score* paletteScore);
     static void addNewLineItems(Palette& linesPalette, engraving::Score* paletteScore);

@@ -187,6 +187,7 @@ INSTANTIATE_TEST_SUITE_P(StyledPropertiesRW, Engraving_StyledPropertiesRWTests,
                                            ElementType::RASGUEADO,
                                            ElementType::TEXTLINE,
                                            ElementType::TRILL,
+                                           ElementType::BOW_PRESSURE,
                                            ElementType::VIBRATO,
                                            ElementType::WHAMMY_BAR),
                          [](const ::testing::TestParamInfo<ElementType>& info) {

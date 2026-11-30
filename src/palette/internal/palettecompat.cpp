@@ -31,6 +31,7 @@
 #include "engraving/dom/arpeggio.h"
 #include "engraving/dom/articulation.h"
 #include "engraving/dom/bracket.h"
+#include "engraving/dom/bowpressure.h"
 #include "engraving/dom/bracketitem.h"
 #include "engraving/dom/chordbracket.h"
 #include "engraving/dom/chordrest.h"
@@ -219,6 +220,11 @@ void PaletteCompat::migrateOldPaletteCellIfNeeded(PaletteCell* cell, Score* pale
 
 void PaletteCompat::addNewItemsIfNeeded(Palette& palette, Score* paletteScore)
 {
+    if (palette.type() == Palette::Type::Articulation) {
+        addNewArticulationItems(palette, paletteScore);
+        return;
+    }
+
     if (palette.type() == Palette::Type::Guitar) {
         addNewGuitarItems(palette, paletteScore);
         return;
@@ -263,6 +269,22 @@ void PaletteCompat::removeOldItemsIfNeeded(Palette& palette)
         || palette.type() == Palette::Type::Line) {
         removeOldItems(palette);
     }
+}
+
+void PaletteCompat::addNewArticulationItems(Palette& articulationsPalette, Score* paletteScore)
+{
+    // only while migrating older palette data, so a deleted cell stays deleted
+    if (paletteScore->mscVersion() >= 500) {
+        return;
+    }
+    for (const PaletteCellPtr& cell : articulationsPalette.cells()) {
+        if (cell->element && cell->element->isBowPressure()) {
+            return;
+        }
+    }
+
+    auto bowPressure = std::make_shared<BowPressure>(paletteScore->dummy());
+    articulationsPalette.appendElement(bowPressure, QT_TRANSLATE_NOOP("palette", "Bow pressure"), 0.6);
 }
 
 void PaletteCompat::addNewGuitarItems(Palette& guitarPalette, Score* paletteScore)
@@ -414,6 +436,7 @@ void PaletteCompat::addNewLineItems(Palette& linesPalette, Score* paletteScore)
     bool containsLeftArrowHead = false;
     bool containsRightArrowHead = false;
     bool containsChordBrackets = false;
+    bool containsBowPressure = false;
     for (const PaletteCellPtr& cell : linesPalette.cells()) {
         const ElementPtr element = cell->element;
         if (!element) {
@@ -434,6 +457,10 @@ void PaletteCompat::addNewLineItems(Palette& linesPalette, Score* paletteScore)
 
         if (element->isChordBracket()) {
             containsChordBrackets = true;
+        }
+
+        if (element->isBowPressure()) {
+            containsBowPressure = true;
         }
     }
 
@@ -461,6 +488,12 @@ void PaletteCompat::addNewLineItems(Palette& linesPalette, Score* paletteScore)
     if (!containsChordBrackets) {
         int defaultPosition = std::min(27, linesPalette.cellsCount());
         addChordBrackets(linesPalette, paletteScore, defaultPosition);
+    }
+
+    // only while migrating older palette data, so a deleted cell stays deleted
+    if (!containsBowPressure && paletteScore->mscVersion() < 500) {
+        auto bowPressure = std::make_shared<BowPressure>(paletteScore->dummy());
+        linesPalette.appendElement(bowPressure, QT_TRANSLATE_NOOP("palette", "Bow pressure"));
     }
 }
 

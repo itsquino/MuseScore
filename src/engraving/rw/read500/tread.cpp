@@ -138,6 +138,7 @@
 #include "../../dom/tremolotwochord.h"
 #include "../../dom/trill.h"
 #include "../../dom/tuplet.h"
+#include "../../dom/bowpressure.h"
 #include "../../dom/vibrato.h"
 #include "../../dom/volta.h"
 #include "../../dom/whammybar.h"
@@ -346,6 +347,8 @@ void TRead::readItem(EngravingItem* item, XmlReader& xml, ReadContext& ctx)
     case ElementType::TRILL: read(item_cast<Trill*>(item), xml, ctx);
         break;
     case ElementType::TUPLET: read(item_cast<Tuplet*>(item), xml, ctx);
+        break;
+    case ElementType::BOW_PRESSURE: read(item_cast<BowPressure*>(item), xml, ctx);
         break;
     case ElementType::VIBRATO: read(item_cast<Vibrato*>(item), xml, ctx);
         break;
@@ -4713,6 +4716,19 @@ void TRead::read(Trill* t, XmlReader& e, ReadContext& ctx)
         } else if (tag == "ornamentStyle") {
             readProperty(t, e, ctx, Pid::ORNAMENT_STYLE);
         } else if (!readProperties(static_cast<SLine*>(t), e, ctx)) {
+            e.unknown();
+        }
+    }
+}
+
+void TRead::read(BowPressure* b, XmlReader& e, ReadContext& ctx)
+{
+    b->eraseSpannerSegments();
+
+    while (e.readNextStartElement()) {
+        const AsciiStringView tag(e.name());
+        if (readProperty(b, tag, e, ctx, Pid::BOW_PRESSURE_APEX_HEIGHT)) {
+        } else if (!readProperties(static_cast<SLine*>(b), e, ctx)) {
             e.unknown();
         }
     }

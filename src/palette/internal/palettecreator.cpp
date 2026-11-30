@@ -87,6 +87,7 @@
 #include "engraving/dom/tremolotwochord.h"
 #include "engraving/dom/tremolobar.h"
 #include "engraving/dom/trill.h"
+#include "engraving/dom/bowpressure.h"
 #include "engraving/dom/vibrato.h"
 #include "engraving/dom/volta.h"
 #include "engraving/dom/whammybar.h"
@@ -773,6 +774,9 @@ PalettePtr PaletteCreator::newArticulationsPalette(bool defaultPalette)
         sp->appendElement(artic, artic->subtypeUserName());
     }
 
+    auto bowPressure = makeElement<BowPressure>(paletteScore());
+    sp->appendElement(bowPressure, QT_TRANSLATE_NOOP("palette", "Bow pressure"), 0.6);
+
     return sp;
 }
 
@@ -1348,6 +1352,9 @@ PalettePtr PaletteCreator::newLinesPalette(bool defaultPalette)
         c->setProperty(Pid::BRACKET_HOOK_POS, hookPos);
         sp->appendElement(c, names[i]);
     }
+
+    auto bowPressure = makeElement<BowPressure>(paletteScore());
+    sp->appendElement(bowPressure, QT_TRANSLATE_NOOP("palette", "Bow pressure"));
 
     return sp;
 }

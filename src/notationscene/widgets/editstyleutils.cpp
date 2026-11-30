@@ -147,6 +147,10 @@ QString EditStyleUtils::pageCodeForElement(const EngravingItem* element)
     case ElementType::VIBRATO_SEGMENT:
         return "vibrato";
 
+    case ElementType::BOW_PRESSURE:
+    case ElementType::BOW_PRESSURE_SEGMENT:
+        return "bow-pressure";
+
     case ElementType::BEND:
     case ElementType::GUITAR_BEND:
     case ElementType::GUITAR_BEND_SEGMENT:

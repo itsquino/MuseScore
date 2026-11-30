@@ -90,6 +90,7 @@ QList<mu::engraving::EngravingItem*> ElementRepositoryService::findElementsByTyp
     case mu::engraving::ElementType::LYRICS: return findLyrics();
     case mu::engraving::ElementType::PEDAL:
     case mu::engraving::ElementType::GLISSANDO:
+    case mu::engraving::ElementType::BOW_PRESSURE:
     case mu::engraving::ElementType::VIBRATO:
     case mu::engraving::ElementType::HAIRPIN:
     case mu::engraving::ElementType::VOLTA:
@@ -313,6 +314,7 @@ QList<mu::engraving::EngravingItem*> ElementRepositoryService::findLines(mu::eng
 {
     static const QMap<mu::engraving::ElementType, mu::engraving::ElementType> lineTypeToSegmentType {
         { mu::engraving::ElementType::GLISSANDO, mu::engraving::ElementType::GLISSANDO_SEGMENT },
+        { mu::engraving::ElementType::BOW_PRESSURE, mu::engraving::ElementType::BOW_PRESSURE_SEGMENT },
         { mu::engraving::ElementType::VIBRATO, mu::engraving::ElementType::VIBRATO_SEGMENT },
         { mu::engraving::ElementType::PEDAL, mu::engraving::ElementType::PEDAL_SEGMENT },
         { mu::engraving::ElementType::HAIRPIN, mu::engraving::ElementType::HAIRPIN_SEGMENT },

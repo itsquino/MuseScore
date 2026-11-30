@@ -116,6 +116,8 @@ qt_add_qml_module(propertiespanel_qml
         notation/jumps/jumpsettingsmodel.h
         notation/keysignatures/keysignaturesettingsmodel.cpp
         notation/keysignatures/keysignaturesettingsmodel.h
+        notation/lines/bowpressuresettingsmodel.cpp
+        notation/lines/bowpressuresettingsmodel.h
         notation/lines/glissandosettingsmodel.cpp
         notation/lines/glissandosettingsmodel.h
         notation/lines/gradualtempochangesettingsmodel.cpp
@@ -335,6 +337,7 @@ qt_add_qml_module(propertiespanel_qml
         notation/lines/SlurAndTieSettings.qml
         notation/lines/ChordBracketSettings.qml
         notation/lines/VibratoSettings.qml
+        notation/lines/BowPressureSettings.qml
         notation/lines/LyricsLineSettings.qml
         notation/lyrics/LyricsSettings.qml
         notation/markers/MarkerSettings.qml

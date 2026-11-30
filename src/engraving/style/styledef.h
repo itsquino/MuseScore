@@ -2304,6 +2304,10 @@ enum class Sid : short {
     jianpuDiminutionBeamDistance,
     jianpuDiminutionBeamPlacement,
     jianpuDurationLineThickness,
+    bowPressurePlacement,
+    bowPressurePosAbove,
+    bowPressurePosBelow,
+    bowPressureMinDistance,
     STYLES
 };
 
