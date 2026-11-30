@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -28,10 +29,12 @@
 #include "engraving/compat/scoreaccess.h"
 #include "engraving/dom/bowpressure.h"
 #include "engraving/dom/factory.h"
+#include "engraving/dom/layoutbreak.h"
 #include "engraving/dom/masterscore.h"
 #include "engraving/dom/measure.h"
 #include "engraving/dom/system.h"
 #include "engraving/editing/editdata.h"
+#include "engraving/rendering/iscorerenderer.h"
 #include "engraving/rendering/single/singlerenderer.h"
 
 #include "utils/scorerw.h"
@@ -348,4 +351,38 @@ TEST_F(Engraving_BowPressureScoreTests, rangeDeleteShortensAPartlyCoveredBowPres
     // [THEN] It ends where bar 2 starts
     EXPECT_EQ(bowPressure->tick(), bar1->tick());
     EXPECT_EQ(bowPressure->tick2(), bar2->tick());
+}
+
+TEST_F(Engraving_BowPressureScoreTests, layoutOfOnlyTheLineSurvivesASystemWithoutMeasures)
+{
+    // [GIVEN] A horizontal frame with a line break before bar 5, alone on its system
+    Measure* bar3 = m_score->firstMeasure()->nextMeasure()->nextMeasure();
+    Measure* bar5 = bar3->nextMeasure()->nextMeasure();
+    Measure* bar8 = bar5->nextMeasure()->nextMeasure()->nextMeasure();
+    m_score->startCmd(TranslatableString::untranslatable("Engraving bow pressure tests"));
+    MeasureBase* frame = m_score->insertBox(ElementType::HBOX, bar5);
+    LayoutBreak* lineBreak = Factory::createLayoutBreak(frame);
+    lineBreak->setLayoutBreakType(LayoutBreakType::LINE);
+    lineBreak->setTrack(0);
+    m_score->undoAddElement(lineBreak);
+    m_score->endCmd();
+    const System* frameSystem = frame->system();
+    ASSERT_TRUE(frameSystem && !frameSystem->firstMeasure());
+
+    // [GIVEN] A bow pressure over bars 3 to 8, across that system
+    BowPressure* bowPressure = addBowPressure(bar3->tick(), bar8->endTick());
+
+    // [WHEN] Only the line is laid out, as Shift+Right or dragging an end grip to another system does
+    EngravingItem* item = bowPressure;
+    m_score->renderer()->layoutItem(item);
+
+    // [THEN] Its segment on the frame's system shows the whole triangle, with a valid bbox
+    const std::vector<SpannerSegment*>& segments = bowPressure->spannerSegments();
+    auto onFrameSystem = [frameSystem](const SpannerSegment* segment) { return segment->system() == frameSystem; };
+    const auto found = std::find_if(segments.begin(), segments.end(), onFrameSystem);
+    ASSERT_NE(found, segments.end());
+    const BowPressureSegment* segment = toBowPressureSegment(*found);
+    EXPECT_DOUBLE_EQ(segment->startFraction(), 0.0);
+    EXPECT_DOUBLE_EQ(segment->endFraction(), 1.0);
+    EXPECT_TRUE(segment->ldata()->bbox().isValid());
 }
