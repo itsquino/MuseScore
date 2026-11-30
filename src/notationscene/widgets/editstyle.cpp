@@ -91,6 +91,7 @@ static const QStringList ALL_PAGE_CODES {
     "pedal",
     "trill",
     "vibrato",
+    "bow-pressure",
     "glissando-note-line",
     "bend",
     "text-line",
@@ -567,6 +568,10 @@ void EditStyle::classBegin()
         { StyleId::vibratoPosAbove,         false, vibratoLinePosAbove,     resetVibratoLinePosAbove },
         { StyleId::vibratoPosBelow,         false, vibratoLinePosBelow,     resetVibratoLinePosBelow },
 
+        { StyleId::bowPressurePlacement,    false, bowPressurePlacement,    resetBowPressurePlacement },
+        { StyleId::bowPressurePosAbove,     false, bowPressurePosAbove,     resetBowPressurePosAbove },
+        { StyleId::bowPressurePosBelow,     false, bowPressurePosBelow,     resetBowPressurePosBelow },
+
         // { StyleId::harmonyFretDist,         false, harmonyFretDist,         0 },
         // { StyleId::minHarmonyDistance,      false, minHarmonyDistance,      0 },
         // { StyleId::maxHarmonyBarDistance,   false, maxHarmonyBarDistance,   0 },
@@ -790,6 +795,7 @@ void EditStyle::classBegin()
         pedalLinePlacement,
         trillLinePlacement,
         vibratoLinePlacement,
+        bowPressurePlacement,
         tempoTextPlacement,
         staffTextPlacement,
         rehearsalMarkPlacement,
