@@ -65,7 +65,9 @@ PropertyDelegate BowPressureSegment::resolvePropertyDelegate(Pid pid) const
 
 double BowPressureSegment::startFraction() const
 {
-    return system() ? bowPressure()->tickFraction(system()->firstMeasure()->tick()) : 0.0;
+    // a system holding only a horizontal frame has no measure
+    const Measure* measure = system() ? system()->firstMeasure() : nullptr;
+    return measure ? bowPressure()->tickFraction(measure->tick()) : 0.0;
 }
 
 //---------------------------------------------------------
@@ -75,7 +77,8 @@ double BowPressureSegment::startFraction() const
 double BowPressureSegment::endFraction() const
 {
     const bool hasLength = bowPressure()->ticks() > Fraction(0, 1);
-    return system() && hasLength ? bowPressure()->tickFraction(system()->lastMeasure()->endTick()) : 1.0;
+    const Measure* measure = system() ? system()->lastMeasure() : nullptr;
+    return measure && hasLength ? bowPressure()->tickFraction(measure->endTick()) : 1.0;
 }
 
 //---------------------------------------------------------
