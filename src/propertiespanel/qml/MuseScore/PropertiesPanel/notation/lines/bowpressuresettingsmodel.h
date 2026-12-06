@@ -36,8 +36,7 @@ class BowPressureSettingsModel : public PropertiesPanelAbstractModel
     Q_PROPERTY(mu::propertiespanel::PropertyItem * placement READ placement CONSTANT)
 
 public:
-    explicit BowPressureSettingsModel(QObject* parent, const muse::modularity::ContextPtr& iocCtx,
-                                      IElementRepositoryService* repository);
+    explicit BowPressureSettingsModel(QObject* parent, const muse::modularity::ContextPtr& iocCtx, IElementRepositoryService* repository);
 
     PropertyItem* height() const;
     PropertyItem* placement() const;
